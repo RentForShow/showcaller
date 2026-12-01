@@ -477,17 +477,19 @@ footer.exp .ctl{flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px}
   <div class="row2" id="fQuick" style="margin:0"><button type="button" class="btn" id="qNow">Añadir en tiempo actual</button><button type="button" class="btn" id="qSong">Añadir al inicio de la canción</button></div>
   <div class="seg" id="fMode"><button type="button" data-m="0" class="on">Tiempo total</button><button type="button" data-m="1" id="fModeSong">Tiempo de la canción</button></div>
   <label id="fSongL" style="display:none">Canción<select id="fSong"></select></label>
-  <label id="fStartL">Empieza en (mm:ss o h:mm:ss)<input id="fStart" class="mono" required></label>
-  <label id="fEndL">Acaba en (mm:ss o h:mm:ss)<input id="fEnd" class="mono"></label>
-  <label id="fDurL" style="display:none">Duración (mm:ss o segundos)<input id="fDurIn" class="mono" placeholder="Ej: 10"></label>
-  <label>Encadenar tras otro cue (opcional)<select id="fCh"></select></label>
+  <div id="fTimes" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+  <label id="fStartL">Entrada<input id="fStart" class="mono" required placeholder="mm:ss"></label>
+  <label id="fEndL">Salida<input id="fEnd" class="mono" placeholder="mm:ss"></label>
+  <label id="fDurL">Duración<input id="fDurIn" class="mono" placeholder="seg. o mm:ss"></label>
+  </div>
+  <label style="display:none">Encadenar tras otro cue (opcional)<select id="fCh"></select></label>
   <label id="fChOffL" style="display:none">Desfase tras ese cue (segundos)<input id="fChOff" type="number" step="0.5" value="0"></label>
   <input id="fWho" type="hidden"><datalist id="dlWho"></datalist>
   <label>Nº o memoria de consola<input id="fMem" placeholder="Ej: Seq 12 · Cue 5.3"></label>
   <input id="fTags" type="hidden">
-  <div id="fCmW"><div class="eyebrow" style="margin:6px 0">Comentarios</div><div id="fCm"></div><div style="display:flex;gap:8px;margin-top:6px"><input id="fCmT" placeholder="Escribir un comentario…" style="flex:1"><button type="button" class="btn" id="fCmAdd">Añadir</button></div></div>
+  <div id="fCmW" style="display:none"><div class="eyebrow" style="margin:6px 0">Comentarios</div><div id="fCm"></div><div style="display:flex;gap:8px;margin-top:6px"><input id="fCmT" placeholder="Escribir un comentario…" style="flex:1"><button type="button" class="btn" id="fCmAdd">Añadir</button></div></div>
   <div id="fFilesW"><div class="eyebrow" style="margin:6px 0">Archivos adjuntos</div><div id="fFiles" class="hint"></div><label class="btn" id="fPickL" style="display:inline-block;cursor:pointer;text-align:center">＋ Adjuntar foto o archivo<input type="file" id="fCuePick" multiple hidden></label></div>
-  <div class="hint" id="fDurInfo"></div>
+  <div class="hint" id="fDurInfo" style="display:none"></div>
   <div class="hint" id="fBy"></div>
   <button class="go" type="submit" id="fGo">Añadir cue</button>
   <button class="btn" type="button" id="fDup" style="display:none">Duplicar cue</button>
@@ -622,7 +624,7 @@ footer.exp .ctl{flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px}
 /* ===== Supabase: rellena estas dos líneas (Project Settings → API). Si se dejan vacías, la app funciona en modo local. ===== */
 const CFG={url:'https://bbtftjvwzloehczgvjlp.supabase.co',key:'sb_publishable_QhVGIL0ZpKn0V3YdfWZgCQ_rVgY3xIy',domain:''};
 const CLOUD=!!(CFG.url&&CFG.key);
-const VERSION='V2.35'; // sube la versión en cada cambio: V1.1, V1.2…
+const VERSION='V2.36'; // sube la versión en cada cambio: V1.1, V1.2…
 const DEF_DEPTS=[
  {id:'show',n:'SHOW',c:'#ece9e1'},{id:'orq',n:'ORQUESTA',c:'#8fb6d9'},{id:'lx',n:'LX',c:'#e0b24f'},
  {id:'rea',n:'REALIZACIÓN',c:'#7aa7e0'},{id:'pan',n:'PANTALLA CENTRAL',c:'#6f95c9'},{id:'fx',n:'FX',c:'#d98a4e'},
@@ -685,7 +687,8 @@ function applyChains(){
     m.cues.splice(m.cues.indexOf(c),1);c.o=abs-dest.start;dest.cues.push(c);moved=true}}
   if(!moved)break}
 }
-function sortM(){S.moments.forEach(m=>{if(!m.id)m.id=uid()});S.moments.sort((a,b)=>a.start-b.start);{const L=S.moments[S.moments.length-1];if(L&&!audio&&L.start+30>S.duration)S.duration=Math.round(L.start+30)}applyChains();S.moments.forEach(m=>m.cues.sort((a,b)=>a.o-b.o));syncBlocks()}
+function renum(){let n=0,pv=null;S.moments.forEach(m=>{if(m.kind==='transicion'||m.num===undefined)return;if(m.sub&&m.sub!=='A'&&pv&&pv.sub)m.num=pv.num;else m.num=n++;pv=m})}
+function sortM(){S.moments.forEach(m=>{if(!m.id)m.id=uid()});S.moments.sort((a,b)=>a.start-b.start);{const L=S.moments[S.moments.length-1];if(L&&!audio&&L.start+30>S.duration)S.duration=Math.round(L.start+30)}applyChains();S.moments.forEach(m=>m.cues.sort((a,b)=>a.o-b.o));renum();syncBlocks()}
 sortM();migrate();
 function curIdx(){let k=0;for(let i=0;i<S.moments.length;i++){if(S.moments[i].start<=t)k=i}return k}
 function blkOfM(m){return m.blk!==undefined?m.blk:blockOf(m.start)}
@@ -1062,7 +1065,10 @@ let fmode=0;
 const fSongM=()=>S.moments[+$('fSong').value]||S.moments[0];
 const fBase=()=>fmode?fSongM().start:0;
 const fGet=id=>{const v=$(id).value.trim();return v===''?NaN:parseT(v)+fBase()};
-const fSet=(a,b)=>{const base=fBase();$('fStart').value=fmt(Math.max(0,a-base));$('fEnd').value=fmt(Math.max(0,b-base))};
+const fSet=(a,b)=>{const base=fBase();$('fStart').value=fmt(Math.max(0,a-base));$('fEnd').value=fmt(Math.max(0,b-base));syncDur()};
+const fmtD=d=>d<=0?'0':d<60?String(Math.round(d*10)/10):fmt(d);
+function syncDur(){const a=fGet('fStart'),b=$('fEnd').value.trim()?fGet('fEnd'):a;$('fDurIn').value=isNaN(a)||isNaN(b)?'':fmtD(Math.max(0,b-a))}
+function applyDur(){const a=fGet('fStart'),d=parseT($('fDurIn').value);if(isNaN(a)||isNaN(d)||d<0)return;const base=fBase();$('fEnd').value=fmt(Math.max(0,a+d-base));durInfo()}
 function updMode(){
  document.querySelectorAll('#fMode button').forEach(b=>b.classList.toggle('on',+b.dataset.m===fmode));
  $('fSongL').style.display=fmode?'flex':'none';
@@ -1070,10 +1076,10 @@ function updMode(){
  $('qSong').textContent='Añadir al inicio de «'+nm+'»';
 }
 function durInfo(){const a=fGet('fStart'),b=$('fEnd').value.trim()?fGet('fEnd'):a;$('fDurInfo').textContent=isNaN(a)||isNaN(b)?'':b>a?'Dura '+fdur(b-a):b<a?'El fin es anterior al inicio: se tomará como instantáneo':'Instantáneo (sin duración)'}
-$('fStart').addEventListener('input',durInfo);$('fEnd').addEventListener('input',durInfo);
+$('fStart').addEventListener('input',()=>{syncDur();durInfo()});$('fEnd').addEventListener('input',()=>{syncDur();durInfo()});$('fDurIn').addEventListener('input',applyDur);
 $('fMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=fGet('fStart'),en=$('fEnd').value.trim()?fGet('fEnd'):a;fmode=+b.dataset.m;updMode();if(!isNaN(a))fSet(a,isNaN(en)?a:en);durInfo()});
 $('fSong').addEventListener('change',()=>{updMode();durInfo()});
-function quickSet(a){const s0=fGet('fStart'),e0=$('fEnd').value.trim()?fGet('fEnd'):s0,d=(isNaN(s0)||isNaN(e0)||e0<s0)?5:e0-s0;fSet(a,a+d);durInfo()}
+function quickSet(a){fSet(a,Math.max(a,momEnd(blockIdxMom(a))));durInfo()}
 $('qNow').onclick=()=>{$('fSong').value=curIdx();updMode();quickSet(Math.floor(t))};
 $('qSong').onclick=()=>quickSet(fSongM().start);
 let ecue=null;
@@ -1084,8 +1090,8 @@ function openCue(c,m){
  $('fSong').innerHTML=S.moments.map((mm,i)=>`<option value="${i}">${esc(mTitle(mm))}</option>`).join('');
  const mi=c?S.moments.indexOf(m):curIdx();$('fSong').value=mi;
  $('addTitle').textContent=c?c.t:mTitle(S.moments[curIdx()]);
- const a=c?m.start+c.o:Math.floor(t),b=c?a+(c.e||0):a+5;
- $('fDep').value=c?c.d:(Dm.lx?'lx':DEPTS[0].id);$('fTxt').value=c?c.t:'';$('fPend').checked=!!(c&&c.pd===1);$('fKey').checked=!!(c&&c.key);ecRefs=c&&c.refs?[...c.refs]:[];renderCF();$('fWho').value=c&&c.ex||'';$('fMem').value=c&&c.mem||'';$('fTags').value=c&&c.tg?c.tg.join(', '):'';ecCm=c&&c.cm?c.cm.map(q=>({...q})):[];$('fCmT').value='';renderCm();$('dlWho').innerHTML=peopleNames().map(n=>`<option value="${esc(n)}">`).join('');if(!c)pendFrom=null;fillCh(c,m);updMode();fSet(a,b);
+ const a=c?m.start+c.o:Math.floor(t),b=c?a+(c.e||0):Math.max(a,momEnd(blockIdxMom(a)));
+ $('fDep').value=c?c.d:(Dm.lx?'lx':DEPTS[0].id);$('fTxt').value=c?c.t:'';$('fPend').checked=!!(c&&c.pd===1);$('fKey').checked=!!(c&&c.key);ecRefs=c&&c.refs?[...c.refs]:[];renderCF();$('fWho').value=c&&c.ex||'';$('fMem').value=c&&c.mem||'';$('fTags').value=c&&c.tg?c.tg.join(', '):'';ecCm=c&&c.cm?c.cm.map(q=>({...q})):[];$('fCmT').value='';renderCm();$('dlWho').innerHTML=peopleNames().map(n=>`<option value="${esc(n)}">`).join('');if(!c)pendFrom=null;fillCh(c,m);$('fCh').value='';updMode();fSet(a,b);
  $('fBy').textContent=c?byTxt(c):'';$('fGo').textContent=c?'Guardar cambios':'Añadir cue';$('fDel').style.display=c?'block':'none';$('fDup').style.display=c?'block':'none';durInfo();
  $('mAdd').classList.add('open');setTimeout(()=>$('fTxt').focus(),50);
 }
@@ -1245,10 +1251,10 @@ function buildTimes(){
  const top=$('tList').scrollTop;let last=-1,h=`<div class="hint" style="padding:6px 24px 0">Duración total del show: <b>${fmt(dur(),true)}</b>${audio?' (la del audio cargado)':''}</div>`;
  S.moments.forEach((m,i)=>{
   if(m.blk!==undefined&&m.blk!==last){last=m.blk;h+=`<div class="eyebrow" style="padding:14px 24px 4px">${esc((S.blocks[m.blk]||{}).name||'')}</div>`}
-  h+=`<div class="trow" style="align-items:flex-end;gap:6px${isTr(m)?';background:#a59ad61f':''}"><span class="tgrab" data-tdrag="${i}" title="Arrastra para reordenar" style="cursor:grab;touch-action:none;padding:8px 4px;color:var(--mut);align-self:center">⠿</span>${isTr(m)?'<span class="tl" style="width:50px;color:#a59ad6">Trans.</span>':`<input class="ti mono" style="width:50px" data-tnum="${i}" value="${m.num!==undefined?m.num+(m.sub||''):''}" placeholder="nº">`}<input class="ti" style="flex:1;min-width:110px" data-tname="${i}" value="${esc(m.name)}"><label class="tl">Inicio<input class="ti mono" style="width:78px" data-tstart="${i}" value="${fmt(m.start,true)}"></label><label class="tl">Dura<input class="ti mono" style="width:66px" data-tdur="${i}" value="${fmt(lenOf(i))}"></label><button class="btn sm" data-tnow="${i}" title="Marcar el inicio ahora">Ahora</button><button class="btn sm" data-tup="${i}" title="Subir">↑</button><button class="btn sm" data-tdn="${i}" title="Bajar">↓</button><button class="btn sm" data-tadd="${i}" title="Añadir un tema después">＋ Tema</button><button class="btn sm" data-ttr="${i}" title="Añadir una transición después">＋ Trans.</button><button class="btn sm" data-tdel="${i}" title="Quitar">✕</button></div>`});
+  h+=`<div class="trow" style="align-items:flex-end;gap:6px${isTr(m)?';background:#a59ad61f':''}"><span class="tgrab" data-tdrag="${i}" title="Arrastra para reordenar" style="cursor:grab;touch-action:none;padding:8px 4px;color:var(--mut);align-self:center">⠿</span>${isTr(m)?'<span class="tl" style="width:50px;color:#a59ad6">Trans.</span>':`${m.num!==undefined?`<span class="mono" style="width:30px;text-align:right;align-self:center" title="Se numera solo según su posición">${m.num}</span><input class="ti mono" style="width:34px;text-transform:uppercase" maxlength="1" data-tsub="${i}" value="${esc(m.sub||'')}" placeholder="A" title="Letra opcional (11A, 11B): comparte número con el tema anterior">`:`<button class="btn sm" data-ttema="${i}" title="Numerar como tema (el número se pone solo)">＃ Tema</button>`}`}<input class="ti" style="flex:1;min-width:110px" data-tname="${i}" value="${esc(m.name)}"><label class="tl">Inicio<input class="ti mono" style="width:78px" data-tstart="${i}" value="${fmt(m.start,true)}"></label><label class="tl">Dura<input class="ti mono" style="width:66px" data-tdur="${i}" value="${fmt(lenOf(i))}"></label><button class="btn sm" data-tnow="${i}" title="Marcar el inicio ahora">Ahora</button><button class="btn sm" data-tup="${i}" title="Subir">↑</button><button class="btn sm" data-tdn="${i}" title="Bajar">↓</button><button class="btn sm" data-tadd="${i}" title="Añadir un tema después">＋ Tema</button><button class="btn sm" data-ttr="${i}" title="Añadir una transición después">＋ Trans.</button><button class="btn sm" data-tdel="${i}" title="Quitar">✕</button></div>`});
  $('tList').innerHTML=h;$('tList').scrollTop=top;
 }
-function addAfter(i,tr){const len=tr?30:180,m=S.moments[i],st=m.start+lenOf(i);for(let j=i+1;j<S.moments.length;j++)S.moments[j].start+=len;S.moments.push({name:tr?'TRANSICIÓN':'NUEVO TEMA',start:st,kind:tr?'transicion':'momento',blk:m.blk,cues:[]});if(!audio)S.duration+=len;sortM();dirty();buildTimes()}
+function addAfter(i,tr){const len=tr?30:180,m=S.moments[i],st=m.start+lenOf(i);for(let j=i+1;j<S.moments.length;j++)S.moments[j].start+=len;S.moments.push({name:tr?'TRANSICIÓN':'NUEVO TEMA',start:st,kind:tr?'transicion':'momento',blk:m.blk,cues:[],...(tr?{}:{num:0})});if(!audio)S.duration+=len;sortM();dirty();buildTimes()}
 function reorderM(i,j){const ms=S.moments;if(i===j||!ms[i]||!ms[j])return;
  const lens=ms.map((m,k)=>Math.max(1,lenOf(k))),olds=ms.map(m=>m.start),idx=ms.map((_,k)=>k);const [x]=idx.splice(i,1);idx.splice(j,0,x);
  let cur=ms[0].start;const ns=new Map();idx.forEach(k=>{ns.set(ms[k],cur);cur+=lens[k]});
@@ -1260,7 +1266,7 @@ function swapM(i,j){reorderM(i,j)}
 $('tList').addEventListener('change',e=>{
  const d=e.target.dataset;if(!canTimes()){buildTimes();return}
  if(d.tname!==undefined){const m=S.moments[+d.tname];if(e.target.value.trim()){m.name=e.target.value.trim();dirty()}}
- else if(d.tnum!==undefined){const m=S.moments[+d.tnum],v=e.target.value.trim();if(!v){delete m.num;delete m.sub}else{const q=parseNum(v);if(!q){toast('Escribe un número y, si quieres, una letra (ej. 11A)');buildTimes();return}m.num=q.num;if(q.sub)m.sub=q.sub;else delete m.sub}dirty();buildTimes()}
+ else if(d.tsub!==undefined){const m=S.moments[+d.tsub],v=e.target.value.trim().toUpperCase().slice(0,1);if(/^[A-Z]$/.test(v))m.sub=v;else delete m.sub;sortM();dirty();buildTimes()}
  else if(d.tstart!==undefined){const v=parseT(e.target.value);if(isNaN(v)){toast('Tiempo no válido (usa mm:ss)');buildTimes();return}S.moments[+d.tstart].start=Math.max(0,v);sortM();dirty();buildTimes()}
  else if(d.tdur!==undefined){const i=+d.tdur,v=parseT(e.target.value);if(isNaN(v)||v<1){toast('Duración no válida (usa mm:ss)');buildTimes();return}
   const delta=v-lenOf(i);for(let j=i+1;j<S.moments.length;j++)S.moments[j].start+=delta;if(!audio)S.duration=Math.max(30,Math.round(S.duration+delta));dirty();buildTimes()}
@@ -1270,6 +1276,7 @@ $('tList').addEventListener('click',e=>{
  if(d.tnow!==undefined){S.moments[+d.tnow].start=Math.floor(t);sortM();dirty();buildTimes();toast('Inicio marcado en '+fmt(Math.floor(t),true))}
  else if(d.tup!==undefined){if(+d.tup>0)swapM(+d.tup-1,+d.tup)}
  else if(d.tdn!==undefined){if(+d.tdn<S.moments.length-1)swapM(+d.tdn,+d.tdn+1)}
+ else if(d.ttema!==undefined){S.moments[+d.ttema].num=0;sortM();dirty();buildTimes()}
  else if(d.tadd!==undefined)addAfter(+d.tadd);
  else if(d.ttr!==undefined)addAfter(+d.ttr,true);
  else if(d.tdel!==undefined){const i=+d.tdel;if(S.moments.length<=1){toast('Debe quedar al menos un tema');return}
