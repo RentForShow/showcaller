@@ -636,7 +636,7 @@ const ic=n=>ICO[n]||"";
 /* ===== Supabase: rellena estas dos líneas (Project Settings → API). Si se dejan vacías, la app funciona en modo local. ===== */
 const CFG={url:'https://bbtftjvwzloehczgvjlp.supabase.co',key:'sb_publishable_QhVGIL0ZpKn0V3YdfWZgCQ_rVgY3xIy',domain:''};
 const CLOUD=!!(CFG.url&&CFG.key);
-const VERSION='V2.42'; // sube la versión en cada cambio: V1.1, V1.2…
+const VERSION='V2.43'; // sube la versión en cada cambio: V1.1, V1.2…
 const DEF_DEPTS=[
  {id:'show',n:'SHOW',c:'#ece9e1'},{id:'orq',n:'ORQUESTA',c:'#8fb6d9'},{id:'lx',n:'LX',c:'#e0b24f'},
  {id:'rea',n:'REALIZACIÓN',c:'#7aa7e0'},{id:'pan',n:'PANTALLA CENTRAL',c:'#6f95c9'},{id:'fx',n:'FX',c:'#d98a4e'},
@@ -2285,7 +2285,7 @@ function leaveShow(){
 async function showPicker(msg){
  await loadShows();const adm=ME&&ME.role==='admin',P=$('picker');
  $('pkBody').innerHTML=(msg?'<p class="hint">'+esc(msg)+'</p>':'')+(SHOWS.length?SHOWS.map(x=>`<div class="pkrow"><button class="btn pkgo" data-go="${x.id}">${esc(shName(x))}</button>${adm?`<button class="btn sm" data-acc="${x.id}">Accesos</button>`:''}</div>`).join(''):'<p class="hint">Todavía no tienes ningún show asignado. Pídeselo al administrador.</p>')+
-  (adm?'<button class="btn" id="pkNew" style="margin-top:16px">Nuevo show</button>':'')+'<button class="btn sm" id="pkOut" style="margin-top:24px;display:block">Cerrar sesión</button>';
+  (adm?'<button class="btn" id="pkNew" style="margin-top:16px">Nuevo show</button>':'')+'<button class="btn sm" id="pkOut" style="margin-top:24px;display:block">Cerrar sesión</button><div class="hint" style="margin-top:24px">ShowCaller '+VERSION+'</div>';
  P.classList.add('on')}
 async function showAccess(id){
  const x=SHOWS.find(z=>z.id===id)||{id};$('pkBody').innerHTML='<p class="hint">Cargando…</p>';
@@ -2299,7 +2299,7 @@ $('logo').onclick=()=>{if(!CLOUD||!SB||!ME||ME.guest)return;if(ME.role!=='admin'
 $('logo').style.cursor='pointer';
 $('picker').addEventListener('click',async e=>{
  const g=e.target.closest('[data-go]'),a=e.target.closest('[data-acc]');
- if(g){await enterShow(+g.dataset.go);return}
+ if(g){g.disabled=true;g.textContent='Entrando…';try{await enterShow(+g.dataset.go)}catch(err){g.disabled=false;g.textContent=shName(SHOWS.find(z=>z.id===+g.dataset.go)||{id:g.dataset.go});toast('No se pudo entrar: '+(err&&err.message||err))}return}
  if(a){showAccess(+a.dataset.acc);return}
  if(e.target.id==='pkBack'){showPicker();return}
  if(e.target.id==='pkOut'){leaveShow();SB.auth.signOut();try{localStorage.removeItem('showcaller.profile')}catch(x){}ME=null;$('picker').classList.remove('on');showAuth('login');return}
