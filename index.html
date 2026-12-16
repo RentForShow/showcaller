@@ -637,7 +637,7 @@ const ic=n=>ICO[n]||"";
 /* ===== Supabase: rellena estas dos líneas (Project Settings → API). Si se dejan vacías, la app funciona en modo local. ===== */
 const CFG={url:'https://bbtftjvwzloehczgvjlp.supabase.co',key:'sb_publishable_QhVGIL0ZpKn0V3YdfWZgCQ_rVgY3xIy',domain:''};
 const CLOUD=!!(CFG.url&&CFG.key);
-const VERSION='V2.44'; // sube la versión en cada cambio: V1.1, V1.2…
+const VERSION='V2.45'; // sube la versión en cada cambio: V1.1, V1.2…
 const DEF_DEPTS=[
  {id:'show',n:'SHOW',c:'#ece9e1'},{id:'orq',n:'ORQUESTA',c:'#8fb6d9'},{id:'lx',n:'LX',c:'#e0b24f'},
  {id:'rea',n:'REALIZACIÓN',c:'#7aa7e0'},{id:'pan',n:'PANTALLA CENTRAL',c:'#6f95c9'},{id:'fx',n:'FX',c:'#d98a4e'},
@@ -1371,7 +1371,7 @@ $('fileAudio').onchange=async e=>{const f=e.target.files[0];if(!f)return;pause()
  if(audio){URL.revokeObjectURL(audio.src)}
  audio=new Audio(URL.createObjectURL(f));audio.preload='auto';audioName=f.name;try{ensureCtx();attachEl('audio')}catch(x){}
  audio.onloadedmetadata=()=>{S.duration=Math.round(audio.duration);save();$('audioInfo').textContent='audio '+f.name.slice(0,22);$('bTrack').title='Audio: '+f.name;toast('Audio cargado: '+fmt(audio.duration,true));if($('mAudio').classList.contains('open'))buildAudioUI()};
- try{const buf=await f.arrayBuffer(),ac=new (window.AudioContext||window.webkitAudioContext)(),dec=await ac.decodeAudioData(buf),ch=dec.getChannelData(0),N=4000,step=Math.floor(ch.length/N);peaks=new Float32Array(N);let mx=0;for(let i=0;i<N;i++){let s=0;for(let j=0;j<step;j+=Math.max(1,step>>6))s=Math.max(s,Math.abs(ch[i*step+j]||0));peaks[i]=s;mx=Math.max(mx,s)}for(let i=0;i<N;i++)peaks[i]=Math.pow(peaks[i]/(mx||1),.7);ac.close()}catch(x){toast('Audio cargado (sin forma de onda)')}
+ try{const buf=await f.arrayBuffer(),ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,4000),dec=await ac.decodeAudioData(buf),ch=dec.getChannelData(0),N=4000,step=Math.floor(ch.length/N);peaks=new Float32Array(N);let mx=0;for(let i=0;i<N;i++){let s=0;for(let j=0;j<step;j+=Math.max(1,step>>6))s=Math.max(s,Math.abs(ch[i*step+j]||0));peaks[i]=s;mx=Math.max(mx,s)}for(let i=0;i<N;i++)peaks[i]=Math.pow(peaks[i]/(mx||1),.7);try{ac.close&&ac.close()}catch(e){}}catch(x){toast('Audio cargado (sin forma de onda)')}
  e.target.value=''};
 
 /* ================= motor de audio: salidas, LTC ================= */
