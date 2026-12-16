@@ -265,6 +265,7 @@ footer>*,#app>*,main>*{min-width:0}
 .trow.done .tx{text-decoration:line-through;color:var(--dim)}
 .trow .tx{flex:1;min-width:140px}
 .gr .ed{margin-left:auto}.gr .du{color:var(--mut);font-size:11px;white-space:nowrap}
+#picker{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}#picker.on{display:flex}#picker>div{width:100%;max-width:420px}#picker h1{font-size:22px;font-weight:500;margin:0 0 24px}.pkrow{display:flex;align-items:center;gap:8px;margin:0 0 8px}.pkgo{flex:1;text-align:left;padding:12px 16px}
 #auth{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
 .abox{width:min(380px,100%)}.abox h2{font-size:28px;font-weight:500;margin:20px 0 8px}
 .by{font-size:11px;color:var(--mut);letter-spacing:0;text-transform:none;margin-top:8px}
@@ -634,7 +635,7 @@ const ic=n=>ICO[n]||"";
 /* ===== Supabase: rellena estas dos líneas (Project Settings → API). Si se dejan vacías, la app funciona en modo local. ===== */
 const CFG={url:'https://bbtftjvwzloehczgvjlp.supabase.co',key:'sb_publishable_QhVGIL0ZpKn0V3YdfWZgCQ_rVgY3xIy',domain:''};
 const CLOUD=!!(CFG.url&&CFG.key);
-const VERSION='V2.39'; // sube la versión en cada cambio: V1.1, V1.2…
+const VERSION='V2.40'; // sube la versión en cada cambio: V1.1, V1.2…
 const DEF_DEPTS=[
  {id:'show',n:'SHOW',c:'#ece9e1'},{id:'orq',n:'ORQUESTA',c:'#8fb6d9'},{id:'lx',n:'LX',c:'#e0b24f'},
  {id:'rea',n:'REALIZACIÓN',c:'#7aa7e0'},{id:'pan',n:'PANTALLA CENTRAL',c:'#6f95c9'},{id:'fx',n:'FX',c:'#d98a4e'},
@@ -658,7 +659,7 @@ function refreshDeptUI(){
  if(Dm[fv])f.value=fv;if(Dm[nv])n.value=nv;
  shownKey='';lastPanelIdx=-1;if($('ddDep').classList.contains('open'))buildDep();applyExp();
 }
-const KEY='carolina.v1';
+let KEY='carolina.v1';var SHOWID=1,SHOWS=[];const SP=()=>SHOWID===1?'':'s'+SHOWID+'/';
 function demo(){return {"name": "Carolina Durante", "venue": "Arenas 2026", "duration": 8400, "blocks": [{"name": "BLOQUE 1", "start": 0, "mood": ""}, {"name": "BLOQUE 2", "start": 1440, "mood": ""}, {"name": "BLOQUE 3", "start": 3120, "mood": ""}, {"name": "BLOQUE 4", "start": 4560, "mood": ""}, {"name": "BLOQUE 5", "start": 6480, "mood": ""}, {"name": "BIS", "start": 7200, "mood": ""}], "moments": [{"name": "INTRO", "num": 0, "start": 0, "kind": "momento", "blk": 0, "cues": []}, {"name": "JODERSE LA VIDA", "num": 1, "start": 240, "kind": "momento", "blk": 0, "cues": []}, {"name": "HOSTIAS", "num": 2, "start": 480, "kind": "momento", "blk": 0, "cues": []}, {"name": "CEMENTERIO", "num": 3, "start": 720, "kind": "momento", "blk": 0, "cues": []}, {"name": "MISIL", "num": 4, "start": 960, "kind": "momento", "blk": 0, "cues": []}, {"name": "TEMPO 2", "num": 5, "start": 1200, "kind": "momento", "blk": 0, "cues": []}, {"name": "PERDONA", "num": 6, "start": 1440, "kind": "momento", "blk": 1, "cues": []}, {"name": "GRANJA ESCUELA", "num": 7, "start": 1680, "kind": "momento", "blk": 1, "cues": []}, {"name": "DIOS PLAN", "num": 8, "start": 1920, "kind": "momento", "blk": 1, "cues": []}, {"name": "MORENO DE CONTRABANDO", "num": 9, "start": 2160, "kind": "momento", "blk": 1, "cues": []}, {"name": "EL PARQUE DE LAS BALAS", "num": 10, "start": 2400, "kind": "momento", "blk": 1, "cues": []}, {"name": "FAMOSO", "num": 11, "start": 2640, "kind": "momento", "blk": 1, "cues": [], "sub": "A"}, {"name": "LA PLANTA", "num": 11, "start": 2880, "kind": "momento", "blk": 1, "cues": [], "sub": "B"}, {"name": "VERDES CESPED", "num": 12, "start": 3120, "kind": "momento", "blk": 2, "cues": []}, {"name": "MONSTRUO", "num": 13, "start": 3360, "kind": "momento", "blk": 2, "cues": []}, {"name": "NUEVO GRUPO FAVORITO", "num": 14, "start": 3600, "kind": "momento", "blk": 2, "cues": []}, {"name": "TOMÉ CAFÉ", "num": 15, "start": 3840, "kind": "momento", "blk": 2, "cues": []}, {"name": "YA NO HAY VERANO", "num": 16, "start": 4080, "kind": "momento", "blk": 2, "cues": []}, {"name": "CAYETANO", "num": 17, "start": 4320, "kind": "momento", "blk": 2, "cues": []}, {"name": "SAN JUAN", "num": 18, "start": 4560, "kind": "momento", "blk": 3, "cues": []}, {"name": "EL PERRO", "num": 19, "start": 4800, "kind": "momento", "blk": 3, "cues": [], "sub": "A"}, {"name": "COLORES", "num": 19, "start": 5040, "kind": "momento", "blk": 3, "cues": [], "sub": "B"}, {"name": "PROBLEMA", "num": 19, "start": 5280, "kind": "momento", "blk": 3, "cues": [], "sub": "C"}, {"name": "LA NOCHE", "num": 20, "start": 5520, "kind": "momento", "blk": 3, "cues": []}, {"name": "JODER NO SÉ", "num": 21, "start": 5760, "kind": "momento", "blk": 3, "cues": []}, {"name": "ELIGE TU PROPIA AVENTURA", "num": 22, "start": 6000, "kind": "momento", "blk": 3, "cues": []}, {"name": "PROBABLEMENTE TENGAS RAZÓN", "num": 23, "start": 6240, "kind": "momento", "blk": 3, "cues": []}, {"name": "MI MANERA DE VIVIR", "num": 24, "start": 6480, "kind": "momento", "blk": 4, "cues": []}, {"name": "AL CIELO, DEVIL MAY CRY", "num": 25, "start": 6720, "kind": "momento", "blk": 4, "cues": []}, {"name": "CUESTA ARRIBA SIN FRENOS", "num": 26, "start": 6960, "kind": "momento", "blk": 4, "cues": []}, {"name": "VERANO", "num": 27, "start": 7200, "kind": "momento", "blk": 5, "cues": []}, {"name": "YO PENSABA QUE DIOS", "num": 28, "start": 7440, "kind": "momento", "blk": 5, "cues": []}, {"name": "NORMAL", "num": 29, "start": 7680, "kind": "momento", "blk": 5, "cues": []}, {"name": "LAS CANCIONES DE JUANITA", "num": 30, "start": 7920, "kind": "momento", "blk": 5, "cues": []}, {"name": "HAMBURGUESAS", "num": 31, "start": 8160, "kind": "momento", "blk": 5, "cues": []}], "notes": [], "todo": [{"x": "6 PERDONA: AMAIA?", "done": false}, {"x": "14 NUEVO GRUPO FAVORITO: PIZARRITAS?", "done": false}, {"x": "16 YA NO HAY VERANO: MARCOS?", "done": false}, {"x": "28 YO PENSABA QUE DIOS: BARRY?", "done": false}, {"x": "29 NORMAL: LA PRIMA O ALGUNA PRIMA DE ALGUIEN?", "done": false}]};}
 let S,enabled=new Set(DEPTS.map(d=>d.id));
 try{const r=localStorage.getItem(KEY);S=r?JSON.parse(r):demo()}catch(e){S=demo()}
@@ -1036,7 +1037,7 @@ async function uploadMood(files,bi){
  for(const f of files){
   if(f.size>52428800){toast(f.name+' pesa más de 50 MB');continue}
   toast('Subiendo '+f.name+'…');
-  const ext=((f.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path='b'+bi+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+ext;
+  const ext=((f.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path=SP()+'b'+bi+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+ext;
   const {error}=await SB.storage.from('files').upload(path,f,{contentType:f.type||undefined});
   if(error){toast('No se pudo subir '+f.name+': '+error.message);continue}
   b.imgs.push({f:path,name:f.name,type:f.type,size:f.size,by:who(),at:Date.now()});ok++}
@@ -1170,7 +1171,7 @@ async function uploadFiles(files){
  for(const f of files){
   if(f.size>52428800){toast(f.name+' pesa más de 50 MB');continue}
   toast('Subiendo '+f.name+'…');
-  const ext=((f.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path='t'+mmI+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+ext;
+  const ext=((f.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path=SP()+'t'+mmI+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+ext;
   const {error}=await SB.storage.from('files').upload(path,f,{contentType:f.type||undefined});
   if(error){toast('No se pudo subir '+f.name+': '+error.message);continue}
   m.refs.push({f:path,name:f.name,type:f.type,size:f.size,by:who(),at:Date.now()});ok++}
@@ -1682,7 +1683,7 @@ $('aSwitch').onclick=()=>showAuth(authMode==='register'?'login':'register');
 function applyRole(){try{document.body.classList.toggle('adm',!!ME&&ME.role==='admin')}catch(e){}try{$('bSetl').style.display=$('bSetlE').style.display=ME&&ME.role==='admin'&&CLOUD?'':'none';$('bPlanG').style.display=ME&&ME.role==='admin'?'':'none'}catch(e){}
  const np=ME.role==='admin'?nPending():0;
  $('bUser').innerHTML='<b style="font-weight:500">'+esc(ME.name)+(np?' ('+np+')':'')+'</b>';
- $('ddUser').innerHTML=`<div class="hint" style="margin:0 0 8px">Sesión: <b>${esc(ME.name)}</b> · ${ME.role==='admin'?'Admin':ME.role==='viewer'?'Solo leCTURA':ME.role==='reader'?'LECTOR':'EDITOR'}</div>`+'<div class="menucp"></div>'+(CLOUD?'<button class="it" data-u="pw">Cambiar mi contraseña</button>':'')+(ME.role==='admin'?`<button class="it" data-u="settings">Ajustes${np?' ('+np+' solicitud'+(np>1?'es':'')+')':''}</button>`:'')+'<button class="it" data-u="out">Cerrar sesión</button>';
+ $('ddUser').innerHTML=`<div class="hint" style="margin:0 0 8px">Sesión: <b>${esc(ME.name)}</b> · ${ME.role==='admin'?'Admin':ME.role==='viewer'?'Solo lectura':ME.role==='reader'?'Lector':'Editor'}</div>`+'<div class="menucp"></div>'+(CLOUD&&(ME.role==='admin'||SHOWS.length>1)?'<button class="it" data-u="shows">Cambiar de show</button>':'')+(CLOUD?'<button class="it" data-u="pw">Cambiar mi contraseña</button>':'')+(ME.role==='admin'?`<button class="it" data-u="settings">Ajustes${np?' ('+np+' solicitud'+(np>1?'es':'')+')':''}</button>`:'')+'<button class="it" data-u="out">Cerrar sesión</button>';
  document.querySelectorAll('#ddMenu .it').forEach(b=>{const a=b.dataset.a;if(['name','dur','exp','imp','reset','fake','unfake','share','reh','plan','cuesall'].includes(a))b.style.display=ME.role==='admin'?'':'none';if(a==='moment'||a==='times')b.style.display=can('times')?'':'none';if(a==='copy')b.style.display=can('cues')?'':'none'});
  {const mc=$('ddUser').querySelector('.menucp');if(mc){
   const L={moment:'Añadir momento aquí',times:'Temas y duraciones',name:'Renombrar show y sala',dur:'Duración del show (sin audio)',cuesall:'Cues hasta el final del tema',undo:'Deshacer último cambio',plan:'Planificador de días',reh:'Audio del ensayo (partes y marcas)',exp:'Exportar guion (copiar JSON)',imp:'Importar guion (archivo JSON)',share:'Enlace de solo lectura',fake:'Rellenar con eventos de prueba',unfake:'Borrar eventos de prueba',reset:'Restaurar setlist inicial',prefs:'Preferencias (modo noche)'};
@@ -1725,6 +1726,7 @@ $('fAuth').onsubmit=async e=>{
 $('bUser').onclick=()=>{const o=$('ddUser').classList.contains('open');closeDD();if(!o)openDD($('ddUser'),$('bUser'))};
 $('ddUser').addEventListener('click',e=>{const am=e.target.dataset.a;if(am){const t=$('ddMenu').querySelector('[data-a="'+am+'"]');closeDD();if(t)t.click();return}const a=e.target.dataset.u;if(!a)return;closeDD();
  if(a==='pw'&&CLOUD)editor('Mi cuenta','Nueva contraseña','',async v=>{if(v.length<6){toast('Mínimo 6 caracteres');return}const r=await SB.auth.updateUser({password:v});toast(r.error?'No se pudo: '+r.error.message:'Contraseña cambiada')});
+ if(a==='shows'){closeDD();leaveShow();showPicker();return}
  if(a==='out'){if(CLOUD&&SB)SB.auth.signOut();try{localStorage.removeItem('showcaller.profile')}catch(e){}sess.clear();ME=null;pause(1);document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));showAuth()}
  if(a==='settings'&&ME&&ME.role==='admin'){buildSettings();$('mSettings').classList.add('open')}});
 /* ajustes */
@@ -1887,7 +1889,7 @@ function renderCF(){$('fFilesW').style.display=can('cues')?'':'none';$('fPickL')
 $('fFiles').addEventListener('click',e=>{const b=e.target.closest('[data-cfd]');if(!b)return;ecRefs.splice(+b.dataset.cfd,1);renderCF()});
 $('fCuePick').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!CLOUD||!SB)return;
  for(const f of fs){if(f.size>52428800){toast(f.name+' pesa más de 50 MB');continue}toast('Subiendo '+f.name+'…');
-  const ext=((f.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path='c/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+ext;
+  const ext=((f.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path=SP()+'c/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+ext;
   const {error}=await SB.storage.from('files').upload(path,f,{contentType:f.type||undefined});
   if(error){toast('No se pudo subir '+f.name+': '+error.message);continue}
   ecRefs.push({f:path,name:f.name,type:f.type,size:f.size,by:who(),at:Date.now()})}
@@ -1925,7 +1927,7 @@ $('mmBody').addEventListener('change',e=>{if(e.target.id==='mmGuest'&&can('notes
 (()=>{const i=document.createElement('input');i.type='file';i.id='tmPick';i.multiple=true;i.accept='image/*,application/pdf';i.style.display='none';document.body.appendChild(i);
  i.addEventListener('change',async()=>{const fs=[...i.files];i.value='';const m=S.moments[mmI];if(!m||!can('mood')||!CLOUD||!SB)return;m.imgs=m.imgs||[];let ok=0;
   for(const f of fs){if(f.size>52428800){toast(f.name+' pesa más de 50 MB');continue}toast('Subiendo '+f.name+'…');
-   const ext=((f.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path='tm'+mmI+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+ext;
+   const ext=((f.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path=SP()+'tm'+mmI+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+ext;
    const {error}=await SB.storage.from('files').upload(path,f,{contentType:f.type||undefined});
    if(error){toast('No se pudo subir '+f.name+': '+error.message);continue}
    m.imgs.push({f:path,name:f.name,type:f.type,size:f.size,by:who(),at:Date.now()});ok++}
@@ -1976,7 +1978,7 @@ async function setTrack(id,file){const tr={id,name:file.name,blob:file,f:null,ur
  const m=S.moments.find(x=>x.id===id);
  if(CLOUD&&SB&&ME&&!ME.guest&&m){
   if(file.size>52428800)toast('La pista pesa más de 50 MB: queda solo en este dispositivo');
-  else{toast('Subiendo pista a la nube…');const ext=((file.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path='audio/'+id+'-'+Date.now()+ext;
+  else{toast('Subiendo pista a la nube…');const ext=((file.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path=SP()+'audio/'+id+'-'+Date.now()+ext;
    const {error}=await SB.storage.from('files').upload(path,file,{contentType:file.type||undefined});
    if(error)toast('No se pudo subir a la nube: '+error.message+' (queda solo en este dispositivo)');
    else{const old=m.trk&&m.trk.f;m.trk={f:path,name:file.name,size:file.size};tr.f=path;if(old)SB.storage.from('files').remove([old]);dirty()}}}
@@ -2033,7 +2035,7 @@ function synUI(){const b=$('bSync');if(!SB||!ME||ME.guest){b.style.display='none
  else{const live=MLIVE&&Date.now()-MLIVE<5000;b.dataset.act=(live&&FOLLOW)?'1':'';b.textContent='';b.dataset.st=!live?'off':FOLLOW?'on':'free';b.title=!live?'Sin emisor':FOLLOW?'Siguiendo a '+(MBY||'admin'):'Libre (pulsa para seguir)'}
  b.classList.toggle('live',ME.role==='admin'?EMIT:!!(MLIVE&&Date.now()-MLIVE<5000&&FOLLOW))}
 function synStart(){if(!SB||!ME||ME.guest)return;try{if(SYN)SB.removeChannel(SYN)}catch(e){}
- SYN=SB.channel('sync-show',{config:{broadcast:{self:false}}});
+ SYN=SB.channel('sync-show-'+SHOWID,{config:{broadcast:{self:false}}});
  SYN.on('broadcast',{event:'st'},({payload:p})=>{if(EMIT||!p||p.id===synId)return;MLIVE=Date.now();MBY=p.by;MST=p;synApply();synUI()})
   .on('broadcast',{event:'ping'},({payload:p})=>{if(EMIT)try{SYN.send({type:'broadcast',event:'pong',payload:{to:p.id,t0:p.t0,tm:Date.now()}})}catch(e){}})
   .on('broadcast',{event:'pong'},({payload:p})=>{if(!p||p.to!==synId)return;const now=Date.now(),rtt=now-p.t0;if(rtt<=MRTT||now-MOT>60000){MRTT=rtt;MOFF=p.tm+rtt/2-now;MOT=now}})
@@ -2066,7 +2068,7 @@ async function rehAdd(file){
  if(file.size>52428800){$('rehMsg').textContent=file.name+' pesa más de 50 MB: pártelo en trozos más pequeños.';return}
  $('rehMsg').textContent='Analizando '+file.name+'… (puede tardar un poco)';const an=await rehAnalyze(file);
  $('rehMsg').textContent='Subiendo '+file.name+'…';
- const ext=((file.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path='rehearsal/'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+ext;
+ const ext=((file.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]).toLowerCase(),path=SP()+'rehearsal/'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+ext;
  const {error}=await SB.storage.from('files').upload(path,file,{contentType:file.type||undefined});
  if(error){$('rehMsg').textContent='No se pudo subir: '+error.message;return}
  RLOC[path]=URL.createObjectURL(file);S.rehearsal=S.rehearsal||{parts:[]};
@@ -2156,13 +2158,13 @@ async function cloudReconnect(){if(!CLOUD||!ME||ME.guest)return;
 // presencia + chat
 var ONLINE=[],PRES=null,CHAT=[],chatRead=+(localStorage.getItem('showcaller.chatread')||0);
 function cloudExtras(){if(!SB||!ME||ME.guest)return;$('bOnline').style.display='';$('bChat').style.display='';
- PRESOK=false;try{if(PRES)SB.removeChannel(PRES);PRES=SB.channel('online-show',{config:{presence:{key:ME.id}}});
+ PRESOK=false;try{if(PRES)SB.removeChannel(PRES);PRES=SB.channel('online-show-'+SHOWID,{config:{presence:{key:ME.id}}});
   PRES.on('presence',{event:'join'},({key,newPresences})=>{if(!PRESOK||key===ME.id)return;const n=(newPresences&&newPresences[0]&&newPresences[0].name)||'Alguien';joinPop(n)}).on('presence',{event:'sync'},()=>{const st=PRES.presenceState();ONLINE=Object.values(st).map(a=>a[0]).filter(Boolean);updOnline()}).subscribe(async stt=>{if(stt==='SUBSCRIBED'){await PRES.track({name:ME.name,role:ME.role});setTimeout(()=>{PRESOK=true},3000)}})}catch(e){}
  try{synStart()}catch(e){}
  try{sessStart()}catch(e){}
  try{if(PREV===null)PREV=JSON.stringify(S)}catch(e){}
  try{loadPeople().then(()=>{if($('mTodo').classList.contains('open'))buildTodo()})}catch(e){}
- chatLoad();try{SB.channel('chat-1').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat'},p=>{CHAT.push(p.new);if(CHAT.length>300)CHAT.shift();
+ chatLoad();try{SB.channel('chat-'+SHOWID).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat',filter:'show_id=eq.'+SHOWID},p=>{CHAT.push(p.new);if(CHAT.length>300)CHAT.shift();
   if($('mChat').classList.contains('open')){chatRender()}else{updChatN();if(p.new.user_id!==ME.id)chatPop(p.new)}}).on('postgres_changes',{event:'DELETE',schema:'public',table:'chat'},p=>{const id=p.old&&p.old.id;if(id==null)return;CHAT=CHAT.filter(m=>m.id!==id);if($('mChat').classList.contains('open'))chatRender()}).subscribe()}catch(e){}}
 var chatPT=null,PRESOK=false,joinPT=null;
 document.addEventListener('pointerdown',e=>{const c=$('chatPop');if(c.classList.contains('on')&&!c.contains(e.target)){c.classList.remove('on');clearTimeout(chatPT)}const j=$('joinPop');if(j.classList.contains('on')){j.classList.remove('on');clearTimeout(joinPT)}},true);
@@ -2173,20 +2175,20 @@ function updOnline(){const n=ONLINE.length;if(ME&&ME.role==='admin'){const g=n>1
  $('ddOnline').innerHTML='<div class="hint" style="margin:0 0 8px">Conectados ahora</div>'+ONLINE.map(o=>`<div style="padding:4px 0">${esc(o.name||'?')} <span class="mono" style="color:var(--mut);font-size:11px">${o.role==='admin'?'ADMIN':o.role==='viewer'?'SOLO LECTURA':o.role==='reader'?'LECTOR':'EDITOR'}</span></div>`).join('')+(ME&&ME.role==='admin'?'<button class="btn sm" id="histOpen" style="margin-top:12px">'+ic('list')+'Historial y cambios</button>':'')}
 document.addEventListener('click',e=>{if(e.target.id==='histOpen'){closeDD();sessTab('c');$('mSess').classList.add('open')}});
 $('bOnline').onclick=()=>{const o=$('ddOnline').classList.contains('open');closeDD();if(!o)openDD($('ddOnline'),$('bOnline'))};
-async function chatLoad(){try{const {data,error}=await SB.from('chat').select('*').order('created_at',{ascending:false}).limit(100);if(!error&&data){CHAT=data.reverse();updChatN()}}catch(e){}}
+async function chatLoad(){try{const {data,error}=await SB.from('chat').select('*').eq('show_id',SHOWID).order('created_at',{ascending:false}).limit(100);if(!error&&data){CHAT=data.reverse();updChatN()}}catch(e){}}
 function updChatN(){const n=CHAT.filter(m=>new Date(m.created_at).getTime()>chatRead&&m.user_id!==(ME&&ME.id)).length;$('chatN').textContent=n?'('+n+')':''}
 function chatRender(){const l=$('chatList');$('chatClr').style.display=ME&&ME.role==='admin'&&CHAT.length?'':'none';l.innerHTML=CHAT.length?CHAT.map(m=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="hint" style="margin:0 0 2px"><b>${esc(m.name)}</b> · ${new Date(m.created_at).toLocaleString('es',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div><div style="display:flex;gap:8px;align-items:flex-start"><span style="flex:1">${esc(m.text)}</span>${ME&&ME.role==='admin'?`<button class="ed" data-cdel="${m.id}" title="Borrar mensaje">${ic('trash')}</button>`:''}</div></div>`).join(''):'<div class="hint" style="padding:16px 0">Sin mensajes todavía.</div>';l.scrollTop=l.scrollHeight;chatRead=Date.now();try{localStorage.setItem('showcaller.chatread',String(chatRead))}catch(e){}updChatN()}
 $('chatList').addEventListener('click',async e=>{const b=e.target.closest('[data-cdel]');if(!b)return;const id=+b.dataset.cdel;if(!SB||!confirm('¿Borrar este mensaje para todos?'))return;const {error}=await SB.from('chat').delete().eq('id',id);if(error){toast('No se pudo borrar: '+error.message);return}CHAT=CHAT.filter(m=>m.id!==id);chatRender()});
-$('chatClr').onclick=async()=>{if(!ME||ME.role!=='admin'||!SB)return;if(!confirm('¿Borrar TODO el chat para todos? No se puede deshacer.'))return;const {error}=await SB.from('chat').delete().gte('id',0);if(error){toast('No se pudo borrar: '+error.message);return}CHAT=[];chatRender();toast('Chat borrado')};
+$('chatClr').onclick=async()=>{if(!ME||ME.role!=='admin'||!SB)return;if(!confirm('¿Borrar TODO el chat para todos? No se puede deshacer.'))return;const {error}=await SB.from('chat').delete().eq('show_id',SHOWID);if(error){toast('No se pudo borrar: '+error.message);return}CHAT=[];chatRender();toast('Chat borrado')};
 function chatPos(){const c=$('mChat');if(!c.classList.contains('open'))return;const hr=document.querySelector('header').getBoundingClientRect(),b=$('bChat').getBoundingClientRect(),w=c.offsetWidth;c.style.top=(hr.bottom+4)+'px';c.style.left=Math.max(8,Math.min(innerWidth-w-8,b.right-w))+'px'}
 function chatClose(){$('mChat').classList.remove('open')}
 $('chatX').onclick=chatClose;addEventListener('resize',chatPos);
 $('bChat').onclick=()=>{const c=$('mChat');if(c.classList.contains('open')){chatClose();return}chatRender();c.classList.add('open');chatPos();setTimeout(()=>$('chatT').focus(),50)};
-$('fChat').onsubmit=async e=>{e.preventDefault();const v=$('chatT').value.trim();if(!v||!SB)return;$('chatT').value='';const {error}=await SB.from('chat').insert({name:ME.name,text:v});if(error){toast('No se pudo enviar: '+error.message+' (¿has ejecutado supabase_chat.sql?)');$('chatT').value=v}};
+$('fChat').onsubmit=async e=>{e.preventDefault();const v=$('chatT').value.trim();if(!v||!SB)return;$('chatT').value='';const {error}=await SB.from('chat').insert({name:ME.name,text:v,show_id:SHOWID});if(error){toast('No se pudo enviar: '+error.message+' (¿has ejecutado supabase_chat.sql?)');$('chatT').value=v}};
 // enlace de solo lectura
 async function openShare(){if(!CLOUD||!SB){toast('Requiere la versión con Supabase');return}$('mShare').classList.add('open');shareRender()}
 async function shareRender(){const b=$('shareBody');b.innerHTML='<div class="hint">Cargando…</div>';
- const {data,error}=await SB.from('share_links').select('*').order('created_at',{ascending:false});
+ const {data,error}=await SB.from('share_links').select('*').eq('show_id',SHOWID).order('created_at',{ascending:false});
  if(error){b.innerHTML='<div class="hint">No se pudo leer: '+esc(error.message)+'<br>¿Has ejecutado <b>supabase_enlace.sql</b> en el SQL Editor?</div>';return}
  const base=location.origin+location.pathname;
  b.innerHTML='<div class="hint" style="margin:0 0 12px">Quien tenga este enlace puede ver el guion y el timeline, sin iniciar sesión y sin poder cambiar nada. Los archivos adjuntos no se muestran a invitados.</div>'+
@@ -2194,7 +2196,7 @@ async function shareRender(){const b=$('shareBody');b.innerHTML='<div class="hin
   '<button class="btn" id="shNew" style="margin-top:16px">Crear enlace nuevo</button>';
  b._d=data}
 $('shareBody').addEventListener('click',async e=>{const b=$('shareBody'),d=b._d||[];
- if(e.target.id==='shNew'){const {error}=await SB.from('share_links').insert({});if(error){toast('No se pudo crear: '+error.message);return}shareRender();return}
+ if(e.target.id==='shNew'){const {error}=await SB.from('share_links').insert({show_id:SHOWID});if(error){toast('No se pudo crear: '+error.message);return}shareRender();return}
  const c=e.target.closest('[data-shc]'),x=e.target.closest('[data-shx]');
  if(c){const u=location.origin+location.pathname+'?v='+d[+c.dataset.shc].token;try{await navigator.clipboard.writeText(u);toast('Enlace copiado')}catch(err){toast('Selecciona el texto y cópialo a mano')}}
  else if(x){if(x.dataset.arm!=='1'){x.dataset.arm='1';x.textContent='¿Seguro?';setTimeout(()=>{x.dataset.arm='';x.textContent='Desactivar'},3000);return}
@@ -2248,7 +2250,7 @@ async function cloudEnter(user){
  ME={u:pr.email,id:pr.id,name:pr.name||pr.email,role:pr.role,p:pr.p||presetP(pr.role)};
  try{localStorage.setItem('showcaller.profile',JSON.stringify(ME))}catch(e){}
  $('auth').style.display='none';$('aPass').value='';applyRole();
- await cloudLoad();try{renameStored([pr.email,String(pr.email||'').split('@')[0]],ME.name)}catch(e){}cloudListen();cloudExtras();toast('Hola, '+ME.name);
+ await showsEnter();
 }
 function renameStored(olds,nn){if(!ME||ME.role!=='admin'||!nn)return;let j=JSON.stringify(S),ch=false;
  olds.forEach(o=>{if(o&&o!==nn){const a='"'+o+'"';if(j.includes(a)){j=j.split(a).join('"'+nn+'"');ch=true}}});
@@ -2260,27 +2262,73 @@ function useShow(d,keep){
   if($('mTodo').classList.contains('open'))buildTodo();if($('mTimes').classList.contains('open'))buildTimes()}finally{applying=false;try{PREV=JSON.stringify(S)}catch(e){}}
  lastSnap=JSON.stringify(S);updUndo();try{syncRemoteTracks()}catch(e){}try{if(S.rehearsal)rebuildPeaks()}catch(e){}
 }
+function blankShow(n){return{name:n,venue:'',duration:600,blocks:[{name:'BLOQUE 1',start:0,mood:''}],moments:[{id:uid(),name:'INTRO',num:0,start:0,kind:'momento',blk:0,cues:[]}],notes:[],todo:[]}}
+const shName=x=>x.name||('Show '+x.id);
+async function loadShows(){const {data,error}=await SB.from('shows').select('id,name').order('id');SHOWS=error?[]:(data||[]);return SHOWS}
+async function showsEnter(){
+ await loadShows();let last=0;try{last=+localStorage.getItem('showcaller.show')||0}catch(e){}
+ if(SHOWS.length===1&&ME.role!=='admin')return enterShow(SHOWS[0].id);
+ if(SHOWS.some(x=>x.id===last))return enterShow(last);
+ showPicker()}
+async function enterShow(id){
+ SHOWID=id;try{localStorage.setItem('showcaller.show',String(id))}catch(e){}
+ KEY=id===1?'carolina.v1':'carolina.v1.s'+id;
+ $('picker').classList.remove('on');CHAT=[];PREV=null;
+ await cloudLoad();try{renameStored([ME.u,String(ME.u||'').split('@')[0]],ME.name)}catch(e){}
+ cloudListen();cloudExtras();toast('Hola, '+ME.name)}
+function leaveShow(){
+ try{clearInterval(chkTimer)}catch(e){}try{pause(1)}catch(e){}
+ try{if(SESST){clearInterval(SESST);SESST=null;SB.from('sessions').update({ended_at:new Date().toISOString()}).eq('id',SESSID).then(()=>{});SESSID=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}))}}catch(e){}
+ try{SB.removeAllChannels()}catch(e){}SYN=null;PRES=null;ONLINE=[];try{t=0}catch(e){}
+ document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
+async function showPicker(msg){
+ await loadShows();const adm=ME&&ME.role==='admin',P=$('picker');
+ $('pkBody').innerHTML=(msg?'<p class="hint">'+esc(msg)+'</p>':'')+(SHOWS.length?SHOWS.map(x=>`<div class="pkrow"><button class="btn pkgo" data-go="${x.id}">${esc(shName(x))}</button>${adm?`<button class="btn sm" data-acc="${x.id}">Accesos</button>`:''}</div>`).join(''):'<p class="hint">Todavía no tienes ningún show asignado. Pídeselo al administrador.</p>')+
+  (adm?'<button class="btn" id="pkNew" style="margin-top:16px">Nuevo show</button>':'')+'<button class="btn sm" id="pkOut" style="margin-top:24px;display:block">Cerrar sesión</button>';
+ P.classList.add('on')}
+async function showAccess(id){
+ const x=SHOWS.find(z=>z.id===id)||{id};$('pkBody').innerHTML='<p class="hint">Cargando…</p>';
+ const [pr,ac]=await Promise.all([SB.from('profiles').select('id,name,email,role,status').order('created_at'),SB.from('show_access').select('user_id').eq('show_id',id)]);
+ if(pr.error||ac.error){$('pkBody').innerHTML='<p class="hint">No se pudo leer: '+esc((pr.error||ac.error).message)+'<br>¿Has ejecutado supabase_varios_shows.sql?</p><button class="btn sm" id="pkBack">Volver</button>';return}
+ const has=new Set((ac.data||[]).map(r=>r.user_id)),us=(pr.data||[]).filter(u=>u.status!=='banned'&&u.role!=='admin');
+ $('pkBody').innerHTML='<p class="hint">Quién puede entrar en «'+esc(shName(x))+'». Los administradores entran siempre.</p>'+
+  (us.length?us.map(u=>`<label class="pkrow" style="gap:12px;cursor:pointer"><input type="checkbox" data-pa="${u.id}" data-sh="${id}" ${has.has(u.id)?'checked':''}><span>${esc(u.name||u.email)}</span></label>`).join(''):'<p class="hint">No hay más usuarios.</p>')+
+  '<button class="btn sm" id="pkBack" style="margin-top:16px">Volver</button>'}
+$('picker').addEventListener('click',async e=>{
+ const g=e.target.closest('[data-go]'),a=e.target.closest('[data-acc]');
+ if(g){await enterShow(+g.dataset.go);return}
+ if(a){showAccess(+a.dataset.acc);return}
+ if(e.target.id==='pkBack'){showPicker();return}
+ if(e.target.id==='pkOut'){leaveShow();SB.auth.signOut();try{localStorage.removeItem('showcaller.profile')}catch(x){}ME=null;$('picker').classList.remove('on');showAuth('login');return}
+ if(e.target.id==='pkNew'){const n=(prompt('Nombre del nuevo show')||'').trim();if(!n)return;
+  const {data,error}=await SB.rpc('create_show',{p_name:n,p_data:blankShow(n)});
+  if(error){toast('No se pudo crear: '+error.message+' (¿has ejecutado supabase_varios_shows.sql?)');return}
+  await enterShow(data)}});
+$('picker').addEventListener('change',async e=>{const c=e.target.closest('[data-pa]');if(!c)return;
+ const q=SB.from('show_access'),r=c.checked?await q.insert({show_id:+c.dataset.sh,user_id:c.dataset.pa}):await q.delete().eq('show_id',+c.dataset.sh).eq('user_id',c.dataset.pa);
+ if(r.error){toast('No se pudo cambiar: '+r.error.message);c.checked=!c.checked}});
 async function cloudLoad(){
- const {data,error}=await SB.from('shows').select('*').eq('id',1).maybeSingle();
+ const {data,error}=await SB.from('shows').select('*').eq('id',SHOWID).maybeSingle();
  if(error){toast('No se pudo leer el show: '+error.message);return}
  if(data)useShow(data.data);else if(!isRO(ME.role))await cloudPush();
 }
 function cloudQueue(){if(!ME||applying||isRO(ME.role))return;if(!SB){try{localStorage.setItem('showcaller.unsynced','1')}catch(e){}return}clearTimeout(pushTimer);pushTimer=setTimeout(cloudPush,700)}
 async function cloudPush(){
  pushTimer=null;if(!SB||!ME)return;
- const {error}=await SB.from('shows').upsert({id:1,data:S,updated_at:new Date().toISOString(),updated_by:ME.id,updated_name:ME.name});
+ const {error}=await SB.from('shows').upsert({id:SHOWID,name:S.name,data:S,updated_at:new Date().toISOString(),updated_by:ME.id,updated_name:ME.name});
  if(error){try{localStorage.setItem('showcaller.unsynced','1')}catch(e){}toast(navigator.onLine?'No se pudo guardar en la nube: '+error.message:'Sin conexión: tus cambios se enviarán al volver')}
  else{try{localStorage.removeItem('showcaller.unsynced')}catch(e){}logChanges()}
 }
 function cloudListen(){
- SB.channel('show-1').on('postgres_changes',{event:'*',schema:'public',table:'shows'},async()=>{
+ SB.channel('show-'+SHOWID).on('postgres_changes',{event:'*',schema:'public',table:'shows',filter:'id=eq.'+SHOWID},async()=>{
   if(pushTimer)return;
-  const {data}=await SB.from('shows').select('*').eq('id',1).maybeSingle();
+  const {data}=await SB.from('shows').select('*').eq('id',SHOWID).maybeSingle();
   if(data&&data.updated_by!==ME.id){const ch=diffNames(S,data.data);useShow(data.data);toast((data.updated_name||'Alguien')+' ha cambiado: '+(ch.length?ch.slice(0,3).join(', ')+(ch.length>3?' y '+(ch.length-3)+' más':''):'el show'))}
  }).subscribe();
  clearInterval(chkTimer);chkTimer=setInterval(async()=>{
   const pr=await cloudProfile(ME.id);
   if(pr&&pr.status==='paused'){showMaint(ME.id);return}
+  try{if(pr&&pr.status==='active'&&pr.role!=='admin'){const {data:hs,error:he}=await SB.from('shows').select('id').eq('id',SHOWID);if(!he&&!(hs&&hs.length)){leaveShow();toast('Ya no tienes acceso a este show');showsEnter();return}}}catch(x){}
   if(!pr||pr.status!=='active'){clearInterval(chkTimer);await SB.auth.signOut();ME=null;pause();document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));showAuth('login');$('aErr').textContent='Tu acceso ha sido retirado.';return}
   if(pr.role!==ME.role||JSON.stringify(pr.p)!==JSON.stringify(ME.p)){ME.role=pr.role;ME.p=pr.p||presetP(pr.role);ME.name=pr.name||ME.name;applyRole()}
  },30000);
@@ -2307,9 +2355,9 @@ $('uList').addEventListener('click',e=>{if(!CLOUD)return;const b=e.target.closes
 loadDepts();applyExp();buildCues(0);updPanel(true);requestAnimationFrame(frame);
 
 /* recordar la última posición */
-(function(){let done=false,sv=0;const K='showcaller.pos.'+KEY;
- const wr=()=>{if(done&&t!==sv){sv=t;try{localStorage.setItem(K,String(Math.round(t*10)/10))}catch(e){}}};
- setInterval(()=>{if(!done){if(!ME||!S||!S.moments||!S.moments.length)return;done=true;let v=0;try{v=parseFloat(localStorage.getItem(K))||0}catch(e){}
+(function(){let done=false,sv=0;const K0=()=>'showcaller.pos.'+KEY;
+ const wr=()=>{if(done&&t!==sv){sv=t;try{localStorage.setItem(K0(),String(Math.round(t*10)/10))}catch(e){}}};
+ setInterval(()=>{if(!done){if(!ME||!S||!S.moments||!S.moments.length)return;done=true;let v=0;try{v=parseFloat(localStorage.getItem(K0()))||0}catch(e){}
   if(v>0&&v<dur()&&!playing){t=v;sv=v;try{if(audio)audio.currentTime=t;if(ltcEl)ltcEl.currentTime=t}catch(e){}toast('Continúas en '+fmt(t))}return}wr()},1000);
  addEventListener('pagehide',wr);document.addEventListener('visibilitychange',()=>{if(document.hidden)wr()});
 })();
@@ -2317,21 +2365,21 @@ loadDepts();applyExp();buildCues(0);updPanel(true);requestAnimationFrame(frame);
 /* registro de actividad */
 var SESSID=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})),SESST=null;
 function devName(){const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':/Linux/.test(u)?'Linux':'?';const br=/Edg\//.test(u)?'Edge':/Firefox/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';return os+(br?' · '+br:'')}
-function sessStart(){if(!SB||!ME||ME.guest||SESST)return;SB.from('sessions').insert({id:SESSID,name:ME.name,device:devName()}).then(()=>{});
+function sessStart(){if(!SB||!ME||ME.guest||SESST)return;SB.from('sessions').insert({id:SESSID,name:ME.name,device:devName(),show_id:SHOWID}).then(()=>{});
  SESST=setInterval(()=>{if(!document.hidden||true)SB.from('sessions').update({last_seen:new Date().toISOString()}).eq('id',SESSID).then(()=>{})},60000);
  const end=()=>{try{SB.from('sessions').update({ended_at:new Date().toISOString()}).eq('id',SESSID).then(()=>{})}catch(e){}};addEventListener('pagehide',end)}
 async function loadSess(){const L=$('sessList');if(!SB){L.innerHTML='<div class="hint">Solo disponible con la nube activa.</div>';return}L.innerHTML='<div class="hint">Cargando…</div>';
- const{data,error}=await SB.from('sessions').select('*').neq('user_id',ME.id).order('started_at',{ascending:false}).limit(200);
+ const{data,error}=await SB.from('sessions').select('*').eq('show_id',SHOWID).neq('user_id',ME.id).order('started_at',{ascending:false}).limit(200);
  if(error){L.innerHTML='<div class="hint">No se pudo leer: '+esc(error.message)+' (¿has ejecutado supabase_actividad.sql?)</div>';return}
  const f=x=>new Date(x).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),now=Date.now();
  L.innerHTML=(data||[]).map(r=>{const ls=new Date(r.last_seen).getTime(),on=!r.ended_at&&now-ls<150000,out=r.ended_at||r.last_seen,mins=Math.max(0,Math.round((new Date(out)-new Date(r.started_at))/60000));
   return `<div class="trow" style="gap:12px;flex-wrap:wrap;align-items:baseline"><b style="min-width:110px">${esc(r.name)}</b><span class="mono">${f(r.started_at)}</span><span class="mono">→ ${on?'<b>conectado ahora</b>':f(out)}</span><span class="hint" style="margin:0">${on?'':mins+' min · '}${esc(r.device||'')}</span></div>`}).join('')||'<div class="hint">Aún no hay registros.</div>'}
-document.addEventListener('click',async e=>{if(e.target.id==='sessTabC')sessTab('c');else if(e.target.id==='sessTabX')sessTab('x');else if(e.target.id==='sessRef')sessTab(SESSTAB);else if(e.target.id==='sessClr'){if(!SB||!confirm(SESSTAB==='c'?'¿Borrar el historial de conexiones?':'¿Borrar el historial de cambios?'))return;if(SESSTAB==='c')await SB.from('sessions').delete().neq('id','00000000-0000-0000-0000-000000000000');else await SB.from('changes').delete().gte('id',0);sessTab(SESSTAB)}});
+document.addEventListener('click',async e=>{if(e.target.id==='sessTabC')sessTab('c');else if(e.target.id==='sessTabX')sessTab('x');else if(e.target.id==='sessRef')sessTab(SESSTAB);else if(e.target.id==='sessClr'){if(!SB||!confirm(SESSTAB==='c'?'¿Borrar el historial de conexiones?':'¿Borrar el historial de cambios?'))return;if(SESSTAB==='c')await SB.from('sessions').delete().eq('show_id',SHOWID);else await SB.from('changes').delete().eq('show_id',SHOWID);sessTab(SESSTAB)}});
 
 var SESSTAB='c',PREV=null;
 function sessTab(t){SESSTAB=t;$('sessTabC').style.fontWeight=t==='c'?'700':'400';$('sessTabX').style.fontWeight=t==='x'?'700':'400';$('sessHint').textContent=t==='c'?'Quién ha abierto la app y hasta cuándo, sin contar tus conexiones (la salida es el último aviso, ±1 min).':'Cambios guardados por cada usuario, del más reciente al más antiguo.';$('sessClr').textContent='Borrar historial';t==='c'?loadSess():loadChanges()}
 async function loadChanges(){const L=$('sessList');if(!SB){L.innerHTML='<div class="hint">Solo disponible con la nube activa.</div>';return}L.innerHTML='<div class="hint">Cargando…</div>';
- const{data,error}=await SB.from('changes').select('*').order('at',{ascending:false}).limit(200);
+ const{data,error}=await SB.from('changes').select('*').eq('show_id',SHOWID).order('at',{ascending:false}).limit(200);
  if(error){L.innerHTML='<div class="hint">No se pudo leer: '+esc(error.message)+' (¿has ejecutado supabase_actividad.sql?)</div>';return}
  const f=x=>new Date(x).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
  L.innerHTML=(data||[]).map(r=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="hint" style="margin:0 0 2px"><b>${esc(r.name)}</b> · ${f(r.at)}</div><div style="white-space:pre-wrap">${esc(r.summary)}</div></div>`).join('')||'<div class="hint">Aún no hay cambios registrados.</div>'}
@@ -2350,7 +2398,7 @@ function diffS(a,b){const o=[],mm=x=>{const r={};(x.moments||[]).forEach(m=>r[m.
  if(!o.length&&JSON.stringify(a)!==JSON.stringify(b))o.push('Otros ajustes');
  return o}
 async function logChanges(){if(!SB||!ME||ME.guest||isRO(ME.role))return;try{const cur=JSON.stringify(S);if(PREV===null){PREV=cur;return}if(cur===PREV)return;const d=diffS(JSON.parse(PREV),S);PREV=cur;if(!d.length)return;
- await SB.from('changes').insert({name:ME.name,summary:d.slice(0,14).join('\n')+(d.length>14?'\n… y '+(d.length-14)+' más':'')})}catch(e){}}
+ await SB.from('changes').insert({show_id:SHOWID,name:ME.name,summary:d.slice(0,14).join('\n')+(d.length>14?'\n… y '+(d.length-14)+' más':'')})}catch(e){}}
 
 
 
@@ -2360,21 +2408,21 @@ $('bPlanG').onclick=()=>{buildPlan();$('mPlan').classList.add('open')};
 $('bSetlE').onclick=()=>{SETLEDIT=true;setlLoad();$('mSetl').classList.add('open')};
 $('bSetl').onclick=()=>{SETLEDIT=false;setlLoad(true)};
 async function setlLoad(direct){const L=$('setlList');if(!SB||!CLOUD){L.innerHTML='<div class="hint">Requiere la nube activa.</div>';return}L.innerHTML='<div class="hint">Cargando…</div>';
- const{data,error}=await SB.storage.from('files').list('admin',{limit:100,sortBy:{column:'name',order:'desc'}});
+ const{data,error}=await SB.storage.from('files').list(SP()+'admin',{limit:100,sortBy:{column:'name',order:'desc'}});
  if(error){L.innerHTML='<div class="hint">No se pudo leer: '+esc(error.message)+' (¿has ejecutado supabase_setlist_admin.sql?)</div>';return}
  const fs=(data||[]).filter(x=>x.name&&x.name!=='.emptyFolderPlaceholder');
- if(direct){if(!fs.length){toast('Todavía no hay setlist subido (lápiz ✎ para subirlo)');return}if(fs.length===1){const u=await fileUrl('admin/'+fs[0].name);if(!u){toast('No se pudo abrir');return}if(/\.(png|jpe?g|gif|webp|heic|avif)$/i.test(fs[0].name))showImg(u);else if(/\.pdf$/i.test(fs[0].name))showPdf(u,fs[0].name.replace(/^\d+-/,''));else window.open(u,'_blank');return}$('mSetl').classList.add('open')}
+ if(direct){if(!fs.length){toast('Todavía no hay setlist subido (lápiz ✎ para subirlo)');return}if(fs.length===1){const u=await fileUrl(SP()+'admin/'+fs[0].name);if(!u){toast('No se pudo abrir');return}if(/\.(png|jpe?g|gif|webp|heic|avif)$/i.test(fs[0].name))showImg(u);else if(/\.pdf$/i.test(fs[0].name))showPdf(u,fs[0].name.replace(/^\d+-/,''));else window.open(u,'_blank');return}$('mSetl').classList.add('open')}
  $('setlUp').parentNode.style.display=SETLEDIT?'':'none';
  L.innerHTML=fs.map(x=>{const nm=x.name.replace(/^\d+-/,'');return `<div class="trow" style="gap:12px;align-items:center"><span style="flex:1;word-break:break-all">${esc(nm)}</span><button class="btn sm" data-sv="${esc(x.name)}">Ver</button>${SETLEDIT?`<button class="btn sm" data-sd="${esc(x.name)}">✕</button>`:''}</div>`}).join('')||'<div class="hint">Todavía no hay nada subido.</div>'}
 (()=>{const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='image/*,application/pdf';i.style.display='none';document.body.appendChild(i);
  document.addEventListener('click',async e=>{
   if(e.target.id==='setlUp'){i.click();return}
   const v=e.target.closest('[data-sv]'),d=e.target.closest('[data-sd]');
-  if(v){const nm=v.dataset.sv,u=await fileUrl('admin/'+nm);if(!u){toast('No se pudo abrir');return}if(/\.(png|jpe?g|gif|webp|heic|avif)$/i.test(nm))showImg(u);else if(/\.pdf$/i.test(nm))showPdf(u,nm.replace(/^\d+-/,''));else window.open(u,'_blank')}
-  else if(d){if(!confirm('¿Borrar este archivo?'))return;const{error}=await SB.storage.from('files').remove(['admin/'+d.dataset.sd]);if(error){toast('No se pudo borrar: '+error.message);return}setlLoad()}});
+  if(v){const nm=v.dataset.sv,u=await fileUrl(SP()+'admin/'+nm);if(!u){toast('No se pudo abrir');return}if(/\.(png|jpe?g|gif|webp|heic|avif)$/i.test(nm))showImg(u);else if(/\.pdf$/i.test(nm))showPdf(u,nm.replace(/^\d+-/,''));else window.open(u,'_blank')}
+  else if(d){if(!confirm('¿Borrar este archivo?'))return;const{error}=await SB.storage.from('files').remove([SP()+'admin/'+d.dataset.sd]);if(error){toast('No se pudo borrar: '+error.message);return}setlLoad()}});
  i.addEventListener('change',async()=>{const fs=[...i.files];i.value='';if(!ME||ME.role!=='admin'||!SB)return;let ok=0;
   for(const f of fs){if(f.size>52428800){toast(f.name+' pesa más de 50 MB');continue}toast('Subiendo '+f.name+'…');
-   const safe=f.name.replace(/[^A-Za-z0-9._-]+/g,'_'),{error}=await SB.storage.from('files').upload('admin/'+Date.now()+'-'+safe,f,{contentType:f.type||undefined});
+   const safe=f.name.replace(/[^A-Za-z0-9._-]+/g,'_'),{error}=await SB.storage.from('files').upload(SP()+'admin/'+Date.now()+'-'+safe,f,{contentType:f.type||undefined});
    if(error){toast('No se pudo subir: '+error.message);continue}ok++}
   if(ok){toast(ok+' archivo'+(ok>1?'s':'')+' subido'+(ok>1?'s':''));setlLoad()}})})();
 
@@ -2414,5 +2462,5 @@ function buildPlan(){const P=planData(),B=$('planBody'),ms=S.moments.map((m,i)=>
  document.addEventListener('dragover',e=>{const c=e.target.closest&&e.target.closest('.pl-col');if(c&&drag!==null&&c.dataset.pday!==undefined){e.preventDefault();document.querySelectorAll('.pl-col.over').forEach(x=>x.classList.remove('over'));c.classList.add('over')}});
  document.addEventListener('drop',e=>{const c=e.target.closest&&e.target.closest('.pl-col');if(!c||drag===null||c.dataset.pday===undefined)return;e.preventDefault();const P=planData(),id=drag;drag=null;if(c.dataset.pday)P.asg[id]=c.dataset.pday;else{delete P.asg[id];delete P.done[id]}touch()})})();
 </script>
-<div id="maint"><div><div class="mi"></div><h1>Web en mantenimiento</h1><p>Estamos realizando unas tareas de mantenimiento.<br>Volvemos en breve.</p></div></div></body>
+<div id="picker"><div><h1>Mis shows</h1><div id="pkBody"></div></div></div><div id="maint"><div><div class="mi"></div><h1>Web en mantenimiento</h1><p>Estamos realizando unas tareas de mantenimiento.<br>Volvemos en breve.</p></div></div></body>
 </html>
