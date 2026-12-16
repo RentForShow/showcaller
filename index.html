@@ -239,6 +239,7 @@ footer>*,#app>*,main>*{min-width:0}
 .btn{padding:8px 12px;border:1px solid var(--line);border-radius:6px;font-size:13px;background:#1c1c1b}
 .btn:hover{border-color:#555}
 .row2{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:12px}.obox{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-size:13px}.vuw{display:flex;gap:12px;align-items:center}.vu{flex:1;height:8px;background:#2a2a28;border-radius:4px;overflow:hidden}.vu i{display:block;height:100%;width:0;background:var(--tx)}.vuw span{width:80px;text-align:right;font-size:12px;color:var(--mut)}
 .agrid{display:grid;grid-template-columns:120px 1fr;gap:12px 12px;align-items:center;font-size:13px;margin-top:12px}
 .agrid select,.agrid input[type=text],.agrid input[type=number]{background:#0e0e0d;border:1px solid var(--line);color:var(--tx);padding:8px;border-radius:6px;font:inherit;font-size:13px;width:100%}
 .agrid input[type=range]{width:100%;accent-color:#ece9e1}
@@ -636,7 +637,7 @@ const ic=n=>ICO[n]||"";
 /* ===== Supabase: rellena estas dos líneas (Project Settings → API). Si se dejan vacías, la app funciona en modo local. ===== */
 const CFG={url:'https://bbtftjvwzloehczgvjlp.supabase.co',key:'sb_publishable_QhVGIL0ZpKn0V3YdfWZgCQ_rVgY3xIy',domain:''};
 const CLOUD=!!(CFG.url&&CFG.key);
-const VERSION='V2.43'; // sube la versión en cada cambio: V1.1, V1.2…
+const VERSION='V2.44'; // sube la versión en cada cambio: V1.1, V1.2…
 const DEF_DEPTS=[
  {id:'show',n:'SHOW',c:'#ece9e1'},{id:'orq',n:'ORQUESTA',c:'#8fb6d9'},{id:'lx',n:'LX',c:'#e0b24f'},
  {id:'rea',n:'REALIZACIÓN',c:'#7aa7e0'},{id:'pan',n:'PANTALLA CENTRAL',c:'#6f95c9'},{id:'fx',n:'FX',c:'#d98a4e'},
@@ -1374,12 +1375,17 @@ $('fileAudio').onchange=async e=>{const f=e.target.files[0];if(!f)return;pause()
  e.target.value=''};
 
 /* ================= motor de audio: salidas, LTC ================= */
-let ctx=null,merger=null,audioBus=null,ltcBus=null,nOut=2,devLabel='';
+let ctx=null,merger=null,audioBus=null,ltcBus=null,anA=null,anL=null,nOut=2,devLabel='';
 const SRC={},SPL={};
 let R={audio:'1+2',ltc:'3',aGain:1,lGain:1,fps:25,tc:'01:00:00:00',lms:0,ltcOn:true,audOn:true};
-try{const r=JSON.parse(localStorage.getItem('carolina.route'));if(r)R={...R,...r}}catch(e){}
-R.ltcOn=false; // sin timecode en este show
-const saveR=()=>{try{localStorage.setItem('carolina.route',JSON.stringify(R))}catch(e){}};
+const routeKey=()=>'carolina.route.s'+SHOWID;
+function loadRoute(){
+ let g=null,sv=null;try{g=JSON.parse(localStorage.getItem('carolina.route'))}catch(e){}try{sv=JSON.parse(localStorage.getItem(routeKey()))}catch(e){}
+ R={audio:'1+2',ltc:'3',aGain:1,lGain:1,fps:25,tc:'01:00:00:00',lms:0,ltcOn:false,audOn:true,...(g||{}),...(sv||{})};
+ R.ltcOn=sv&&sv.v2?!!sv.ltcOn:false;
+ if(g){R.inDev=g.inDev||'';R.inCh=g.inCh||1;R.inFps=g.inFps||'auto';R.inTc=g.inTc||'01:00:00:00';R.inMs=g.inMs||0}}
+loadRoute();
+const saveR=()=>{R.v2=1;try{localStorage.setItem('carolina.route',JSON.stringify(R));localStorage.setItem(routeKey(),JSON.stringify(R))}catch(e){}};
 function parseTC(str,fps){const p=String(str).split(/[:;.]/).map(x=>parseInt(x)||0);while(p.length<4)p.unshift(0);return p[0]*3600+p[1]*60+p[2]+p[3]/fps}
 const offS=()=>parseTC(R.tc,R.fps);
 function tcStr(sec,fps){const F=Math.floor(sec*fps+1e-6),ts=Math.floor(F/fps),f=F%fps;const z=n=>String(n).padStart(2,'0');return z(Math.floor(ts/3600)%24)+':'+z(Math.floor(ts/60)%60)+':'+z(ts%60)+':'+z(f)}
@@ -1387,7 +1393,7 @@ function ensureCtx(){
  if(ctx){if(ctx.state==='suspended')ctx.resume();return}
  const AC=window.AudioContext||window.webkitAudioContext;
  try{ctx=new AC({sampleRate:48000,latencyHint:'interactive'})}catch(e){ctx=new AC()}
- audioBus=ctx.createGain();ltcBus=ctx.createGain();
+ audioBus=ctx.createGain();ltcBus=ctx.createGain();anA=ctx.createAnalyser();anL=ctx.createAnalyser();anA.fftSize=anL.fftSize=1024;
  [audioBus,ltcBus].forEach(b=>{b.channelCount=2;b.channelCountMode='explicit';b.channelInterpretation='speakers'});
  if(audio)attachEl('audio');if(ltcEl)attachEl('ltc');
  wire();applyGains();
@@ -1406,6 +1412,7 @@ function wire(){
  merger=ctx.createChannelMerger(nOut);merger.connect(ctx.destination);
  for(const [kind,bus,route] of [['audio',audioBus,R.audio],['ltc',ltcBus,R.ltc]]){
   try{bus.disconnect()}catch(e){}try{SPL[kind]&&SPL[kind].disconnect()}catch(e){}
+  {const an=kind==='audio'?anA:anL;if(an)bus.connect(an)}
   if(route==='off')continue;
   const sp=ctx.createChannelSplitter(2);SPL[kind]=sp;bus.connect(sp);
   const ks=route.split('+').map(Number);
@@ -1566,6 +1573,9 @@ function routeOpts(sel){
  for(let k=1;k<n;k+=2)o+=`<option value="${k}+${k+1}"${sel===k+'+'+(k+1)?' selected':''}>Salidas ${k}+${k+1} (estéreo)</option>`;
  return o;
 }
+function outName(k){const a=R.audio==='off'?[]:R.audio.split('+').map(Number),l=R.ltc==='off'?[]:R.ltc.split('+').map(Number),n=[];
+ if(a.length===2){if(a[0]===k)n.push('Audio L');if(a[1]===k)n.push('Audio R')}else if(a[0]===k)n.push('Audio');
+ if(R.ltcOn&&l.includes(k))n.push('Timecode');return n.length?n.join(' + '):'Libre'}
 function buildAudioUI(){
  const bad=[R.audio,R.ltc].some(r=>r!=='off'&&r.split('+').some(k=>+k>nOut));
  $('aBody').innerHTML=`
@@ -1573,7 +1583,7 @@ function buildAudioUI(){
   <div class="mono" style="font-size:13px;margin:8px 0">${devLabel?esc(devLabel):'Salida predeterminada del sistema'} · ${ctx?nOut+' canales · '+ctx.sampleRate+' Hz':'motor sin iniciar'}</div>
   <div class="row2"><button class="btn" id="aDev">Elegir interfaz (Scarlett 4i4…)</button><button class="btn" id="aList">Listar dispositivos</button></div>
   <div id="aDevList"></div><div class="hint" id="aMsg">${bad?'<span class="warn">Hay pistas enrutadas a salidas que el dispositivo actual no tiene. Elige primero la interfaz.</span>':''}</div></div>
- <div class="sec"><div class="eyebrow">Probar salidas (tono 1 kHz)</div><div class="row2">${Array.from({length:Math.max(nOut,4)},(_,i)=>`<button class="btn" data-test="${i+1}">Salida ${i+1}</button>`).join('')}</div></div>
+ <div class="sec"><div class="eyebrow">Salidas de la interfaz</div><div class="ogrid">${Array.from({length:Math.max(nOut,4)},(_,i)=>`<div class="obox"><div class="hint" style="margin:0">Salida ${i+1}</div><b>${outName(i+1)}</b><button class="btn sm" data-test="${i+1}">Probar</button></div>`).join('')}</div><div class="hint">«Probar» emite un tono de 1 kHz por esa salida. Lo que sale por cada una se elige abajo, en cada pista.</div></div>
 
  <div class="sec"><div class="eyebrow">Entrada de timecode (modo Directo)</div>
   <div class="agrid">
@@ -1591,6 +1601,7 @@ function buildAudioUI(){
    <span>Archivo</span><div class="row2" style="margin:0"><span class="mono" style="font-size:12px;align-self:center">${audioName?esc(audioName):'(ninguno)'}</span><button class="btn" id="aLoad">Cargar</button></div>
    <span>Sale por</span><select data-k="audio">${routeOpts(R.audio)}</select>
    <span>Volumen</span><input type="range" min="0" max="1.5" step="0.01" value="${R.aGain}" data-k="aGain">
+   <span>Nivel</span><div class="vuw"><div class="vu"><i id="vuA"></i></div><span class="mono" id="vuAt">—</span></div>
    <span>Activa</span><input type="checkbox" data-k="audOn" ${R.audOn?'checked':''}>
   </div></div>
  <div class="sec"><div class="eyebrow">Pista LTC (timecode)</div>
@@ -1598,6 +1609,7 @@ function buildAudioUI(){
    <span>Origen</span><div class="row2" style="margin:0"><span class="mono" style="font-size:12px;align-self:center">${ltcEl?'Archivo: '+esc(ltcFile):'Generado por la web'}</span><button class="btn" id="lLoad">Cargar archivo LTC</button>${ltcEl?'<button class="btn" id="lClear">Usar generado</button>':''}</div>
    <span>Sale por</span><select data-k="ltc">${routeOpts(R.ltc)}</select>
    <span>Volumen</span><input type="range" min="0" max="1.5" step="0.01" value="${R.lGain}" data-k="lGain">
+   <span>Nivel</span><div class="vuw"><div class="vu"><i id="vuL"></i></div><span class="mono" id="vuLt">—</span></div>
    <span>Activa</span><input type="checkbox" data-k="ltcOn" ${R.ltcOn?'checked':''}>
    <span>Frame rate</span><select data-k="fps">${[24,25,30].map(f=>`<option ${R.fps===f?'selected':''}>${f}</option>`).join('')}</select>
    <span>TC de inicio</span><input type="text" data-k="tc" value="${esc(R.tc)}" class="mono">
@@ -1642,6 +1654,11 @@ function aChange(e){
  const m=$('aMsg');if(m)m.innerHTML=bad?'<span class="warn">Hay pistas enrutadas a salidas que el dispositivo actual no tiene. Elige primero la interfaz.</span>':'';
 }
 $('aBody').addEventListener('change',aChange);
+const _vb=new Float32Array(1024);
+setInterval(()=>{if(!ctx||!$('mAudio').classList.contains('open'))return;
+ [[anA,'vuA'],[anL,'vuL']].forEach(([an,id])=>{const i=$(id);if(!an||!i)return;an.getFloatTimeDomainData(_vb);let m=0;for(let k=0;k<_vb.length;k++){const v=Math.abs(_vb[k]);if(v>m)m=v}
+  const db=m>.0001?20*Math.log10(m):-99;i.style.width=Math.max(0,Math.min(100,(db+60)/60*100))+'%';
+  const t=$(id+'t');if(t)t.textContent=db<-90?'—':(db>=-.5?'saturado ':'')+db.toFixed(0)+' dB'})},70);
 $('aBody').addEventListener('input',e=>{if(e.target.type==='range')aChange(e)});
 $('fileLtc').onchange=e=>{const f=e.target.files[0];if(!f)return;
  if(ltcEl){ltcEl.pause();URL.revokeObjectURL(ltcEl.src)}
@@ -2275,12 +2292,14 @@ async function enterShow(id){
  SHOWID=id;try{localStorage.setItem('showcaller.show',String(id))}catch(e){}
  KEY=id===1?'carolina.v1':'carolina.v1.s'+id;
  $('picker').classList.remove('on');CHAT=[];PREV=null;
+ loadRoute();if(ctx){wire();applyGains()}
  await cloudLoad();try{renameStored([ME.u,String(ME.u||'').split('@')[0]],ME.name)}catch(e){}
  cloudListen();cloudExtras();toast('Hola, '+ME.name)}
 function leaveShow(){
  try{clearInterval(chkTimer)}catch(e){}try{pause(1)}catch(e){}
  try{if(SESST){clearInterval(SESST);SESST=null;SB.from('sessions').update({ended_at:new Date().toISOString()}).eq('id',SESSID).then(()=>{});SESSID=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}))}}catch(e){}
  try{SB.removeAllChannels()}catch(e){}SYN=null;PRES=null;ONLINE=[];try{t=0}catch(e){}
+ try{if(audio){audio.pause();URL.revokeObjectURL(audio.src)}audio=null;peaks=null;audioName='';if(ltcEl){ltcEl.pause();URL.revokeObjectURL(ltcEl.src)}ltcEl=null;ltcFile='';$('audioInfo').textContent='';try{SRC.audio&&SRC.audio.disconnect()}catch(x){}try{SRC.ltc&&SRC.ltc.disconnect()}catch(x){}try{ltcStop()}catch(x){}}catch(e){}
  document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
 async function showPicker(msg){
  await loadShows();const adm=ME&&ME.role==='admin',P=$('picker');
